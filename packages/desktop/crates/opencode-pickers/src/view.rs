@@ -163,7 +163,9 @@ fn model_trigger_button(knobs: &rune_knobs::Knobs, p: &Pal, parts: ModelTriggerP
         .font(font)
         .color(p.muted)
         .shrink()
-        .truncate_fade();
+        .truncate_fade()
+        .help_when_truncated(model)
+        .help_above();
     let maker = |words: &str| {
         text(words.to_owned())
             .key("model-provider")
@@ -171,6 +173,8 @@ fn model_trigger_button(knobs: &rune_knobs::Knobs, p: &Pal, parts: ModelTriggerP
             .color(p.faint)
             .shrink()
             .truncate_fade()
+            .help_when_truncated(words)
+            .help_above()
     };
     let label = row().key("model-label").shrink().min_w(0.0).center_y();
     let label = match (path, provider) {
@@ -524,14 +528,14 @@ pub fn triggers<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
         );
     } else {
         let name = s.pickers().model_name(&model);
-        let provider = s.pickers().provider_label(&model);
+        let provider = super::presets::view::composer_provider(s.pickers(), &model);
         let badge = model_trigger_badge(s, &model.key());
         out.push(
             model_trigger(
                 s,
                 p,
                 &model,
-                provider.as_deref(),
+                provider,
                 &name,
                 badge.as_ref().map(|(l, d)| (l.as_str(), *d)),
                 true,
